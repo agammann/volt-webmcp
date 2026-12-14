@@ -256,6 +256,10 @@ input[type='checkbox'] {
   font-size: 12px;
   color: #46634d;
 }
+.plan-change {
+  font-size: 1rem;
+  line-height: 1.5;
+}
 .sidebar-actions {
   display: flex;
   gap: 12px;

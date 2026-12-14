@@ -64,6 +64,11 @@ test('route cards use applied inputs and preserve unfinished edits', async ({
   await page.getByTestId('route-fastest').click();
   await expect(page.getByTestId('plan-summary')).toContainText('Fastest');
   await expect(page.getByTestId('plan-summary')).toContainText('$21.72');
+  const change = page.getByText('Balanced → Fastest', { exact: false });
+  await expect(change).toHaveCSS('font-size', '16px');
+  await expect(change).toContainText(
+    'Time 7h 2m → 7h 0m · Cost $22.70 → $21.72 · Arrival 23% → 20%',
+  );
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByLabel('Vehicle profile')).toHaveValue('compact');
   await expect(

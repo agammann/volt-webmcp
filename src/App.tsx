@@ -21,6 +21,23 @@ const time = (n: number | null) =>
   n === null ? 'Unavailable' : `${Math.floor(n / 60)}h ${n % 60}m`;
 const money = (n: number | null) =>
   n === null ? 'Unavailable' : `$${n.toFixed(2)}`;
+function describeChange(before: ReturnType<typeof currentPlan>, after: ReturnType<typeof currentPlan>) {
+  const label = (p: typeof before) => p.custom ? 'Custom stops' : LABELS[p.style];
+  const change = `${label(before)} → ${label(after)}`;
+  if (!before.feasible || !after.feasible)
+    return `${change}. ${after.feasible ? 'A route is now feasible.' : 'No feasible route with these inputs.'}`;
+
+  const stops = (p: typeof before) => p.stops.map(s => s.charger.city).join(', ') || 'No stops';
+  const differences = [
+    ['Stops', stops(before), stops(after)],
+    ['Time', time(before.totalMinutes), time(after.totalMinutes)],
+    ['Cost', money(before.cost), money(after.cost)],
+    ['Arrival', `${before.arrivalPercent}%`, `${after.arrivalPercent}%`],
+  ].filter(([, from, to]) => from !== to);
+  return differences.length
+    ? [change, ...differences.map(([name, from, to]) => `${name} ${from} → ${to}`)].join(' · ')
+    : `${change}. Same stops, time, cost and arrival charge.`;
+}
 function initialTrip() {
   try {
     return {
@@ -48,6 +65,7 @@ export default function App() {
   const [message, setMessage] = useState(
     'Your sample trip is ready to explore.',
   );
+  const [change, setChange] = useState('');
   const [warning, setWarning] = useState(initial.warning);
   const [error, setError] = useState('');
   const [toolStatus, setToolStatus] = useState('Connecting agent tools…');
@@ -70,6 +88,7 @@ export default function App() {
   const selected = CHARGERS.find((s) => s.id === selectedId)!;
   const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(state));
   function apply(next: TripState, text: string, preserveDraft = false) {
+    setChange(describeChange(currentPlan(stateRef.current), currentPlan(next)));
     stateRef.current = next;
     setState(next);
     setDraft((previous) =>
@@ -445,6 +464,9 @@ export default function App() {
                 Amenity preference affects every objective. Styles may choose
                 the same stations.
               </p>
+              <div aria-live="polite">
+                {change && <p className="activity plan-change">{change}</p>}
+              </div>
               {!plan.feasible ? (
                 <section
                   className="infeasible"
