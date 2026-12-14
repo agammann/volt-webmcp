@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+December 14, 2026
+
+- Show what changed between simulated charging plans, including stops, time, cost and arrival charge.
+
 ## 1.0.4
 
 November 16, 2026
