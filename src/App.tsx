@@ -429,7 +429,17 @@ export default function App() {
                   {vehicle.battery} kWh · {vehicle.range} mi assumed range
                 </span>
               </div>
-              <div className="route-options">
+              <p id="route-effect" className="route-effect">
+                Choose a style to update the simulated stops, time, cost and
+                arrival charge using your applied inputs.
+                {plan.custom && <strong> This replaces your custom stops.</strong>}
+                {dirty && ' Your edits stay in the form until you select Build my route.'}
+              </p>
+              <fieldset
+                className="route-options"
+                aria-label="Route styles"
+                aria-describedby="route-effect"
+              >
                 {comparison.map((option) => (
                   <button
                     key={option.style}
@@ -450,6 +460,12 @@ export default function App() {
                         ? `${time(option.totalMinutes)} · ${money(option.cost)}`
                         : 'Not feasible'}
                     </span>
+                    {option.feasible && (
+                      <small className="route-outcome">
+                        {option.stops.length} {option.stops.length === 1 ? 'stop' : 'stops'} ·{' '}
+                        {option.arrivalPercent}% arrival
+                      </small>
+                    )}
                     <small>
                       {option.style === 'fastest'
                         ? 'Lowest modeled time'
@@ -459,7 +475,7 @@ export default function App() {
                     </small>
                   </button>
                 ))}
-              </div>
+              </fieldset>
               <p className="hint">
                 Amenity preference affects every objective. Styles may choose
                 the same stations.

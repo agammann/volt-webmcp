@@ -56,11 +56,16 @@ test('recalculates inputs, persists, rejects unsupported endpoints and exports a
 test('route cards use applied inputs and preserve unfinished edits', async ({
   page,
 }) => {
+  const styles = page.getByRole('group', { name: 'Route styles' });
+  await expect(styles).toHaveAccessibleDescription(/simulated stops, time, cost and arrival charge using your applied inputs/);
+  await expect(page.getByTestId('route-balanced')).toContainText('1 stop · 23% arrival');
+  await expect(page.getByTestId('route-fastest')).toContainText('1 stop · 20% arrival');
   await page.getByLabel('Vehicle profile').selectOption('compact');
   await page
     .getByLabel('Starting battery percentage', { exact: true })
     .fill('90');
   await page.getByLabel('Destination', { exact: true }).fill('San Diego');
+  await expect(styles).toHaveAccessibleDescription(/edits stay in the form/);
   await page.getByTestId('route-fastest').click();
   await expect(page.getByTestId('plan-summary')).toContainText('Fastest');
   await expect(page.getByTestId('plan-summary')).toContainText('$21.72');
@@ -112,6 +117,7 @@ test('profile, reserve and infeasible inputs affect real results', async ({
     'No feasible plan',
   );
   await expect(page.getByTestId('plan-summary')).toHaveCount(0);
+  await expect(page.getByTestId('route-balanced')).not.toContainText('% arrival');
   await page.getByRole('button', { name: 'Reset settings' }).click();
   await expect(page.getByTestId('plan-summary')).toContainText('$22.70');
 });
@@ -138,6 +144,11 @@ test('custom replacement recalculates and invalid replacement preserves it', asy
   await expect(page.getByLabel('Replace stop 1', { exact: true })).toHaveValue(
     'harris-ranch',
   );
+  const styles = page.getByRole('group', { name: 'Route styles' });
+  await expect(styles).toHaveAccessibleDescription(/replaces your custom stops/);
+  await page.getByTestId('route-comfort').click();
+  await expect(styles).not.toHaveAccessibleDescription(/custom stops/);
+  await expect(page.getByTestId('plan-summary')).toContainText('Comfort');
 });
 test('station filters, empty results and model guide are usable', async ({
   page,
