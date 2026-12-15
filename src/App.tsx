@@ -372,7 +372,9 @@ export default function App() {
               Prefer coffee + restrooms
             </label>
             <p className="hint">
-              Reserve applies at every stop and at arrival.
+              Reserve applies at every stop and at arrival. In the default
+              corridor simulation, the Long-range EV starts at 78% with a 20%
+              reserve. Balanced shows one charging stop and 23% at arrival.
             </p>
             <button className="action primary" type="submit">
               <BatteryCharging size={18} /> Build my route

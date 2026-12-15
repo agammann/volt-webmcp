@@ -23,6 +23,8 @@ test('recalculates inputs, persists, rejects unsupported endpoints and exports a
   page,
 }) => {
   const summary = page.getByTestId('plan-summary');
+  await expect(summary).toContainText('1 charging stop');
+  await expect(summary).toContainText('23%');
   await expect(summary).toContainText('$22.70');
   await page
     .getByLabel('Starting battery percentage', { exact: true })
