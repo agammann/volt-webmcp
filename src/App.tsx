@@ -434,6 +434,10 @@ export default function App() {
               <p id="route-effect" className="route-effect">
                 Choose a style to update the simulated stops, time, cost and
                 arrival charge using your applied inputs.
+                At each charging stop, the departure target covers the next leg
+                plus your reserve and an extra buffer of 0 percentage points for
+                Fastest, 3 for Balanced, or 10 for Comfort. The target is capped
+                at 100%.
                 {plan.custom && <strong> This replaces your custom stops.</strong>}
                 {dirty && ' Your edits stay in the form until you select Build my route.'}
               </p>
