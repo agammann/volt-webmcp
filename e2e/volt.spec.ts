@@ -35,6 +35,9 @@ test('recalculates inputs, persists, rejects unsupported endpoints and exports a
   await expect(summary).toContainText('$22.70');
   await page.getByRole('button', { name: 'Build my route' }).click();
   await expect(summary).not.toContainText('$22.70');
+  await expect(page.locator('.plan-change')).toHaveText(
+    'Start charge 78% → 90% · Time 7h 2m → 6h 57m · Cost $22.70 → $18.80',
+  );
   const updated = await summary.innerText();
   await page.reload();
   await expect(summary).toHaveText(updated, { useInnerText: true });
@@ -110,6 +113,9 @@ test('profile, reserve and infeasible inputs affect real results', async ({
   await page.getByLabel('Minimum arrival battery percentage').fill('25');
   await page.getByRole('button', { name: 'Build my route' }).click();
   await expect(page.getByTestId('plan-summary')).toContainText('28%');
+  await expect(page.locator('.plan-change')).toContainText(
+    'Reserve 20% → 25% · Profile Long-range EV (sample) → Compact EV (sample)',
+  );
   await expect(page.getByText('60 kWh · 240 mi assumed range')).toBeVisible();
   await page
     .getByLabel('Starting battery percentage', { exact: true })

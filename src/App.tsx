@@ -21,21 +21,38 @@ const time = (n: number | null) =>
   n === null ? 'Unavailable' : `${Math.floor(n / 60)}h ${n % 60}m`;
 const money = (n: number | null) =>
   n === null ? 'Unavailable' : `$${n.toFixed(2)}`;
-function describeChange(before: ReturnType<typeof currentPlan>, after: ReturnType<typeof currentPlan>) {
+function describeDifferences(fields: [string, string, string][]) {
+  return fields
+    .filter(([, from, to]) => from !== to)
+    .map(([name, from, to]) => `${name} ${from} → ${to}`)
+    .join(' · ');
+}
+function describeChange(previous: TripState, next: TripState) {
+  const before = currentPlan(previous);
+  const after = currentPlan(next);
   const label = (p: typeof before) => p.custom ? 'Custom stops' : LABELS[p.style];
-  const change = `${label(before)} → ${label(after)}`;
+  const profile = (s: TripState) => VEHICLES.find((v) => v.id === s.vehicleId)!.name;
+  const amenities = (s: TripState) => s.preferAmenities ? 'on' : 'off';
+  const change = label(before) !== label(after)
+    ? `${label(before)} → ${label(after)}`
+    : describeDifferences([
+        ['Start charge', `${previous.startingChargePercent}%`, `${next.startingChargePercent}%`],
+        ['Reserve', `${previous.minimumArrivalPercent}%`, `${next.minimumArrivalPercent}%`],
+        ['Profile', profile(previous), profile(next)],
+        ['Prefer coffee + restrooms', amenities(previous), amenities(next)],
+      ]) || label(after);
   if (!before.feasible || !after.feasible)
     return `${change}. ${after.feasible ? 'A route is now feasible.' : 'No feasible route with these inputs.'}`;
 
   const stops = (p: typeof before) => p.stops.map(s => s.charger.city).join(', ') || 'No stops';
-  const differences = [
+  const differences = describeDifferences([
     ['Stops', stops(before), stops(after)],
     ['Time', time(before.totalMinutes), time(after.totalMinutes)],
     ['Cost', money(before.cost), money(after.cost)],
     ['Arrival', `${before.arrivalPercent}%`, `${after.arrivalPercent}%`],
-  ].filter(([, from, to]) => from !== to);
-  return differences.length
-    ? [change, ...differences.map(([name, from, to]) => `${name} ${from} → ${to}`)].join(' · ')
+  ]);
+  return differences
+    ? `${change} · ${differences}`
     : `${change}. Same stops, time, cost and arrival charge.`;
 }
 function initialTrip() {
@@ -88,7 +105,7 @@ export default function App() {
   const selected = CHARGERS.find((s) => s.id === selectedId)!;
   const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(state));
   function apply(next: TripState, text: string, preserveDraft = false) {
-    setChange(describeChange(currentPlan(stateRef.current), currentPlan(next)));
+    setChange(describeChange(stateRef.current, next));
     stateRef.current = next;
     setState(next);
     setDraft((previous) =>
