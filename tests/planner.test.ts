@@ -121,8 +121,34 @@ describe('energy calculations', () => {
         'kettleman-city',
         'gilroy',
       ]).stops[0].chargingMinutes;
+    // To Gilroy, each 2.4 percentage points below 123% adds one minute.
+    expect(minutes(99)).toBe(10);
+    expect(minutes(91.8)).toBe(13);
     expect(minutes(87)).toBe(15); // 30 kWh at 120 kW
     expect(minutes(86.9)).toBe(16);
+  });
+  it('preserves a short whole-minute charge after subtracting percentages', () => {
+    const plan = simulate(
+      {
+        ...DEFAULT_STATE,
+        routeStyle: 'fastest',
+        minimumArrivalPercent: 5.2,
+        startingChargePercent: 95.6,
+      },
+      ['kettleman-city', 'gilroy'],
+    );
+    // (105.2 - 95.6)% of 75 kWh at 90% efficiency buys 8 kWh.
+    expect(plan.stops[0].chargingMinutes).toBe(4);
+  });
+  it('rounds a genuine fraction just above 20 minutes up to 21', () => {
+    const plan = simulate(
+      { ...DEFAULT_STATE, startingChargePercent: 99.838709677418 },
+      ['kettleman-city'],
+    );
+    // (387/310 + 0.23 - 0.99838709677418) * 75 / 0.9 / 120 * 60
+    // is exactly 20 + 7/12400000000000 minutes.
+    expect(plan.stops[0].chargingMinutes).toBe(21);
+    expect(plan.totalMinutes).toBe(413);
   });
   it('rejects unnecessary charging stops', () => {
     expect(

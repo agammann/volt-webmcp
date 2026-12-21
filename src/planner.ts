@@ -299,6 +299,11 @@ export function simulate(
     const averagePower =
       Math.min(vehicle.maxPowerKw, charger.powerKw) *
       ASSUMPTIONS.averagePowerFactor;
+    // Subtracting charge percentages can lose precision even for short stops.
+    // Scale the rounding allowance to a full battery at this charging rate.
+    const fullChargeMinutes =
+      (vehicle.battery / ASSUMPTIONS.chargingEfficiency / averagePower) * 60;
+    const minutes = (purchased / averagePower) * 60;
     result.stops.push({
       charger,
       legMiles,
@@ -306,8 +311,7 @@ export function simulate(
       departurePercent: round(departure),
       batteryAddedKwh: round(batteryAdded),
       purchasedKwh: round(purchased),
-      // Ignore floating-point noise at whole-minute boundaries.
-      chargingMinutes: Math.ceil((purchased / averagePower) * 60 - 1e-12),
+      chargingMinutes: Math.ceil(minutes - Number.EPSILON * fullChargeMinutes),
       cost: round(purchased * charger.price),
     });
     charge = departure;
