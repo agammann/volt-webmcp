@@ -306,7 +306,8 @@ export function simulate(
       departurePercent: round(departure),
       batteryAddedKwh: round(batteryAdded),
       purchasedKwh: round(purchased),
-      chargingMinutes: Math.ceil((purchased / averagePower) * 60),
+      // Ignore floating-point noise at whole-minute boundaries.
+      chargingMinutes: Math.ceil((purchased / averagePower) * 60 - 1e-12),
       cost: round(purchased * charger.price),
     });
     charge = departure;

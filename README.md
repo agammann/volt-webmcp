@@ -54,7 +54,7 @@ Example agent request: **“Use the compact profile, start at 85%, keep a 25% re
 {"tool":"get_trip_context","arguments":{}}
 ```
 
-These envelopes illustrate the sequence; use your host's actual invocation API. Tools and manual controls share the same validation, model, and applied React state. Unknown fields, wrong types, unsupported values, and invalid replacements return `ok: false` without applying changes. Valid but infeasible planning inputs return `ok: true`, `applied: true`, and `plan.feasible: false`; agents must inspect feasibility before presenting totals.
+These envelopes illustrate the sequence; use your host's actual invocation API. Tools and manual controls share the same validation, model, and applied React state. Unknown fields, wrong types, unsupported values, and invalid replacements return `ok: false` without applying changes. Valid but infeasible planning inputs return `ok: true`, `data.applied: true`, and `data.plan.feasible: false`. Check feasibility before presenting totals.
 
 Successful responses include `dataMode: "SIMULATION"`, model assumptions, limitations, and `data`. Four tools have read-only annotations (finding/comparing may change the visible view); three persist local settings. Registration is owned by an abort signal, retries briefly for a late host, and restarts on a restored page lifecycle.
 
@@ -146,7 +146,7 @@ Start with one small experiment, then run the checks above:
 
 - **Change a sample profile or electricity price:** edit `VEHICLES` or `CHARGERS` in [src/planner.ts](src/planner.ts). Keep stations in forward mile order within the sample corridor. Recalculate and compare the model outputs; update tests and documented examples if their assumptions change.
 - **Try a different tradeoff:** change `objective` in [src/planner.ts](src/planner.ts). Scoring weights choose a plan; they do not add time to its reported duration.
-- **Build a browser-agent interaction:** follow the schemas in [src/webmcp.ts](src/webmcp.ts) and the sequence above. Read the applied state after each change, and check `plan.feasible` before presenting totals.
+- **Build a browser-agent interaction:** follow the schemas in [src/webmcp.ts](src/webmcp.ts) and the sequence above. Read the applied state after each change, and check `data.plan.feasible` before presenting totals.
 
 Changing the corridor requires updating the endpoint validation, distance, station positions, and map together. Any new data source needs its own availability and compatibility checks before the app can make real-world claims.
 

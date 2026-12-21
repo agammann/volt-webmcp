@@ -115,6 +115,15 @@ describe('energy calculations', () => {
       ).feasible,
     ).toBe(false);
   });
+  it('rounds up only fractional charging minutes', () => {
+    const minutes = (startingChargePercent: number) =>
+      simulate({ ...DEFAULT_STATE, startingChargePercent }, [
+        'kettleman-city',
+        'gilroy',
+      ]).stops[0].chargingMinutes;
+    expect(minutes(87)).toBe(15); // 30 kWh at 120 kW
+    expect(minutes(86.9)).toBe(16);
+  });
   it('rejects unnecessary charging stops', () => {
     expect(
       simulate({ ...DEFAULT_STATE, startingChargePercent: 100 }, [
