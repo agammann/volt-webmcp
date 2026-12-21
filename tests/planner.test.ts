@@ -115,6 +115,24 @@ describe('energy calculations', () => {
       ).feasible,
     ).toBe(false);
   });
+  it('rounds an exact half cent up without inflating a lower charging cost', () => {
+    const plan = (startingChargePercent: number) =>
+      simulate(
+        {
+          ...DEFAULT_STATE,
+          vehicleId: 'compact',
+          routeStyle: 'fastest',
+          minimumArrivalPercent: 5,
+          startingChargePercent,
+        },
+        ['kettleman-city'],
+      );
+    // (387/240 + 0.05 - 0.78) * 60 / 0.9 * $0.39 = $22.945.
+    expect(plan(78).stops[0].cost).toBe(22.95);
+    expect(plan(78).cost).toBe(22.95);
+    expect(plan(91.5).cost).toBe(19.44);
+    expect(plan(78.00000000001).cost).toBe(22.94);
+  });
   it('rounds up only fractional charging minutes', () => {
     const minutes = (startingChargePercent: number) =>
       simulate({ ...DEFAULT_STATE, startingChargePercent }, [

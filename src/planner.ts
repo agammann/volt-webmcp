@@ -303,6 +303,9 @@ export function simulate(
     // Scale the rounding allowance to a full battery at this charging rate.
     const fullChargeMinutes =
       (vehicle.battery / ASSUMPTIONS.chargingEfficiency / averagePower) * 60;
+    // Account for rounding in both purchased energy and price multiplication.
+    const fullChargeCost =
+      (vehicle.battery / ASSUMPTIONS.chargingEfficiency) * charger.price;
     const minutes = (purchased / averagePower) * 60;
     result.stops.push({
       charger,
@@ -312,7 +315,9 @@ export function simulate(
       batteryAddedKwh: round(batteryAdded),
       purchasedKwh: round(purchased),
       chargingMinutes: Math.ceil(minutes - Number.EPSILON * fullChargeMinutes),
-      cost: round(purchased * charger.price),
+      cost: round(
+        purchased * charger.price + 2 * Number.EPSILON * fullChargeCost,
+      ),
     });
     charge = departure;
     mile = nextMile;

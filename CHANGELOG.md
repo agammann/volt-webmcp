@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.6
+
+December 21, 2026
+
+- Avoid adding a minute to whole-minute charging stops because of floating-point error. The rounding allowance depends on battery capacity and effective charging power.
+- Round exact half-cent charging costs up to the next cent, including short stops.
+- Show stop counts and arrival charge when comparing route styles. Explain charging buffers, custom stop replacement and pending edits, and summarize changed inputs when rebuilding a route.
+- Correct the WebMCP examples to read `data.applied` and `data.plan.feasible`.
+
 ## 1.0.5
 
 December 14, 2026
