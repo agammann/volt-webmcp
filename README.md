@@ -6,6 +6,8 @@
 
 [Open Volt](https://volt.alx21.chatgpt.site/) · [Agent discovery guide](https://volt.alx21.chatgpt.site/llms.txt)
 
+On the default **Balanced** route, change the long-range EV’s starting charge from **78% to 90%** and click **Build my route**. With a 20% reserve, simulated charging stops cost **$18.80 instead of $22.70** and trip time drops from **7h 2m to 6h 57m**. Both runs arrive at 23%. The cost excludes the initial charge.
+
 Volt uses **four generic vehicle profiles, six fictional stations, and a fixed 387-mile Los Angeles → San Francisco sample corridor**. It is useful for exploring model tradeoffs and building browser-agent integrations. It provides no live station data, verified connector compatibility, directions, or dependable driving ETA. Do not use it to plan an actual journey.
 
 Source version **1.0.5** retains the `volt-energy-v1` model, seven-tool contract and `volt-trip-v1` applied settings, with patched Vite development tooling. See [stability, upgrade and recovery guidance](docs/STABILITY.md). The source delivery includes the MIT license, frozen lockfile and SHA256 checksums; hosted acceptance is checked separately.
@@ -24,8 +26,6 @@ Source version **1.0.5** retains the `volt-energy-v1` model, seven-tool contract
 4. Inspect map markers or change a stop in the itinerary. An unreachable, duplicate, backward, or unnecessary replacement is rejected without changing the applied plan.
 5. Use **Stations** to filter sample stations by rated power and amenities. Use **How it works** to read the assumptions.
 6. Export a JSON snapshot containing the inputs, results, and limitations. Applied settings persist in this browser; **Reset settings** restores the default sample.
-
-For a concrete comparison, the default long-range profile starts at 78% with a 20% reserve. Balanced calculates one stop, **7h 2m**, **$22.70**, and **23% arrival charge**. Change starting charge to 90% and build again: it becomes **6h 57m** and **$18.80**, with the same arrival charge. These are model outputs, not travel estimates.
 
 Unsupported endpoints produce a clear error and preserve the last applied plan. Inputs that cannot satisfy the reserve produce an explicitly infeasible plan with no total time, cost, or arrival-charge claim. Draft inputs remain separate from applied results until submitted.
 
