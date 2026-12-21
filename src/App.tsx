@@ -55,6 +55,10 @@ function describeChange(previous: TripState, next: TripState) {
     ? `${change} · ${differences}`
     : `${change}. Same stops, time, cost and arrival charge.`;
 }
+// WebMCP can apply percentages between the manual controls' usual steps.
+function percentageStep(applied: number) {
+  return Number.isInteger(applied * 10) ? 0.1 : 'any';
+}
 function initialTrip() {
   try {
     return {
@@ -348,7 +352,7 @@ export default function App() {
                   type="number"
                   min="10"
                   max="100"
-                  step="0.1"
+                  step={percentageStep(state.startingChargePercent)}
                   required
                   value={draft.startingChargePercent}
                   onChange={(e) =>
@@ -366,7 +370,7 @@ export default function App() {
                   type="number"
                   min="5"
                   max="50"
-                  step="0.1"
+                  step={percentageStep(state.minimumArrivalPercent)}
                   required
                   value={draft.minimumArrivalPercent}
                   onChange={(e) =>

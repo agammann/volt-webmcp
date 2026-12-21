@@ -259,6 +259,19 @@ test('tool registrations survive lifecycle and sequential tools update visible s
   await expect(page.getByTestId('tool-status')).toHaveText(
     '7 agent tools ready',
   );
+  await run('set_trip_preferences', { minimumArrivalPercent: 20.25 });
+  await run('create_trip_plan', { startingChargePercent: 80.75 });
+  await page.getByLabel('Vehicle profile').selectOption('crossover');
+  await page.getByRole('button', { name: 'Build my route' }).click();
+  expect(await run('get_trip_context')).toMatchObject({
+    data: {
+      state: {
+        vehicleId: 'crossover',
+        minimumArrivalPercent: 20.25,
+        startingChargePercent: 80.75,
+      },
+    },
+  });
 });
 test('blocked storage reports limitation and still recalculates', async ({
   page,
