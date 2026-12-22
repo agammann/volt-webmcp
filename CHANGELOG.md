@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.7
+
+December 22, 2026
+
+- Switching vehicles now keeps precise charge and reserve percentages set through WebMCP, including values between the form's usual increments.
+
 ## 1.0.6
 
 December 21, 2026
