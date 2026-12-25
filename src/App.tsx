@@ -73,6 +73,33 @@ function initialTrip() {
     };
   }
 }
+function FictionalRouteLab() {
+  const [distance, setDistance] = useState(260);
+  const [power, setPower] = useState(150);
+  const [price, setPrice] = useState(0.42);
+  const [available, setAvailable] = useState(true);
+  const vehicle = VEHICLES[1];
+  const reserve = vehicle.battery * 0.2;
+  const starting = vehicle.battery * 0.8;
+  const valid = Number.isFinite(distance) && distance >= 1 && distance <= 600 && Number.isFinite(power) && power >= 1 && power <= 350 && Number.isFinite(price) && price >= 0 && price <= 2;
+  const legEnergy = distance / 2 * vehicle.battery / vehicle.range;
+  const arriving = starting - legEnergy;
+  const added = Math.max(0, reserve + legEnergy - arriving);
+  const feasible = valid && (distance * vehicle.battery / vehicle.range <= starting - reserve || (available && arriving >= reserve && arriving + added <= vehicle.battery));
+  const needsStop = distance * vehicle.battery / vehicle.range > starting - reserve;
+  const purchased = needsStop ? added / ASSUMPTIONS.chargingEfficiency : 0;
+  const minutes = needsStop ? Math.ceil(purchased / (Math.min(power, vehicle.maxPowerKw) * ASSUMPTIONS.averagePowerFactor) * 60) : 0;
+  return <section className="methods" aria-label="Editable fictional route">
+    <h2>Fictional route experiment</h2>
+    <p>Separate sample: a long-range EV starts at 80% with 20% reserve, and one fictional charging stop halfway. This is not actual navigation or station availability.</p>
+    <label>Route miles <input type="number" min={1} max={600} value={distance} onChange={e => setDistance(e.target.valueAsNumber)} /></label>
+    <label>Station peak kW <input type="number" min={1} max={350} value={power} onChange={e => setPower(e.target.valueAsNumber)} /></label>
+    <label>Station price USD/kWh <input type="number" min={0} max={2} step="0.01" value={price} onChange={e => setPrice(e.target.valueAsNumber)} /></label>
+    <label><input type="checkbox" checked={available} onChange={e => setAvailable(e.target.checked)} /> Fictional midpoint station available</label>
+    <p role="status">{!valid ? 'Enter a route of 1–600 miles, station power of 1–350 kW and a price from $0 to $2.' : !feasible ? 'No feasible route in this one-stop fictional model.' : !needsStop ? 'Direct trip is feasible without charging in this model.' : `Midpoint stop: ${minutes} modeled charging minutes, ${money(purchased * price)} in purchased electricity.`}</p>
+    <button type="button" onClick={() => {setDistance(260); setPower(150); setPrice(0.42); setAvailable(true);}}>Reset route experiment</button>
+  </section>;
+}
 export default function App() {
   const [initial] = useState(initialTrip);
   const [state, setState] = useState(initial.state);
@@ -827,6 +854,7 @@ export default function App() {
           )}
         </div>
       </div>
+      <FictionalRouteLab />
       <footer>
         <span>Volt · EV energy and charging simulator</span>
         <a href="https://github.com/agammann/volt-webmcp">
