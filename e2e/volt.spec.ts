@@ -349,3 +349,19 @@ test('HTTP HTML preserves the application document policy and static asset cachi
     'public, max-age=31536000, immutable',
   );
 });
+
+
+test('fictional route explains the actual limiting constraint', async ({ page }) => {
+  const lab=page.getByRole('region',{name:'Editable fictional route'});
+  const result=lab.getByRole('status');
+  await lab.getByLabel('Route miles').fill('400');
+  await expect(result).toContainText('The first leg is 200 miles, beyond the 186 miles available');
+  await lab.getByRole('checkbox').uncheck();
+  await expect(result).toContainText('The first leg is 200 miles');
+  await lab.getByLabel('Route miles').fill('260');
+  await expect(result).toContainText('midpoint station is unavailable');
+  await lab.getByLabel('Route miles').fill('100');
+  await expect(result).toContainText('Direct trip is feasible');
+  await lab.getByRole('button',{name:'Reset route experiment'}).click();
+  await expect(result).toContainText('Midpoint stop: 14 modeled charging minutes');
+});

@@ -87,6 +87,11 @@ function FictionalRouteLab() {
   const added = Math.max(0, reserve + legEnergy - arriving);
   const feasible = valid && (distance * vehicle.battery / vehicle.range <= starting - reserve || (available && arriving >= reserve && arriving + added <= vehicle.battery));
   const needsStop = distance * vehicle.battery / vehicle.range > starting - reserve;
+  const reason = arriving < reserve
+    ? `The first leg is ${distance / 2} miles, beyond the ${(starting - reserve) / vehicle.battery * vehicle.range} miles available while keeping the 20% reserve.`
+    : !available
+      ? 'The trip needs a charge, but the fictional midpoint station is unavailable.'
+      : 'The second leg requires more energy than a full battery can provide while keeping the 20% reserve.';
   const purchased = needsStop ? added / ASSUMPTIONS.chargingEfficiency : 0;
   const minutes = needsStop ? Math.ceil(purchased / (Math.min(power, vehicle.maxPowerKw) * ASSUMPTIONS.averagePowerFactor) * 60) : 0;
   return <section className="methods" aria-label="Editable fictional route">
@@ -96,7 +101,7 @@ function FictionalRouteLab() {
     <label>Station peak kW <input type="number" min={1} max={350} value={power} onChange={e => setPower(e.target.valueAsNumber)} /></label>
     <label>Station price USD/kWh <input type="number" min={0} max={2} step="0.01" value={price} onChange={e => setPrice(e.target.valueAsNumber)} /></label>
     <label><input type="checkbox" checked={available} onChange={e => setAvailable(e.target.checked)} /> Fictional midpoint station available</label>
-    <output style={{display:'block'}}>{!valid ? 'Enter a route of 1–600 miles, station power of 1–350 kW and a price from $0 to $2.' : !feasible ? 'No feasible route in this one-stop fictional model.' : !needsStop ? 'Direct trip is feasible without charging in this model.' : `Midpoint stop: ${minutes} modeled charging minutes, ${money(purchased * price)} in purchased electricity.`}</output>
+    <output style={{display:'block'}}>{!valid ? 'Enter a route of 1–600 miles, station power of 1–350 kW and a price from $0 to $2.' : !feasible ? `No feasible route in this one-stop fictional model. ${reason}` : !needsStop ? 'Direct trip is feasible without charging in this model.' : `Midpoint stop: ${minutes} modeled charging minutes, ${money(purchased * price)} in purchased electricity.`}</output>
     <button type="button" onClick={() => {setDistance(260); setPower(150); setPrice(0.42); setAvailable(true);}}>Reset route experiment</button>
   </section>;
 }
