@@ -7,6 +7,7 @@ import {
   DEFAULT_STATE,
   LABELS,
   VEHICLES,
+  chargingMinutes,
   compareRoutes,
   currentPlan,
   findChargers,
@@ -93,16 +94,29 @@ function FictionalRouteLab() {
       ? 'The trip needs a charge, but the fictional midpoint station is unavailable.'
       : 'The second leg requires more energy than a full battery can provide while keeping the 20% reserve.';
   const purchased = needsStop ? added / ASSUMPTIONS.chargingEfficiency : 0;
-  const minutes = needsStop ? Math.ceil(purchased / (Math.min(power, vehicle.maxPowerKw) * ASSUMPTIONS.averagePowerFactor) * 60) : 0;
-  return <section className="methods" aria-label="Editable fictional route">
-    <h2>Fictional route experiment</h2>
-    <p>Separate sample: a long-range EV starts at 80% with 20% reserve, and one fictional charging stop halfway. This is not actual navigation or station availability.</p>
-    <label>Route miles <input type="number" min={1} max={600} value={distance} onChange={e => setDistance(e.target.valueAsNumber)} /></label>
-    <label>Station peak kW <input type="number" min={1} max={350} value={power} onChange={e => setPower(e.target.valueAsNumber)} /></label>
-    <label>Station price USD/kWh <input type="number" min={0} max={2} step="0.01" value={price} onChange={e => setPrice(e.target.valueAsNumber)} /></label>
-    <label><input type="checkbox" checked={available} onChange={e => setAvailable(e.target.checked)} /> Fictional midpoint station available</label>
-    <output style={{display:'block'}}>{!valid ? 'Enter a route of 1–600 miles, station power of 1–350 kW and a price from $0 to $2.' : !feasible ? `No feasible route in this one-stop fictional model. ${reason}` : !needsStop ? 'Direct trip is feasible without charging in this model.' : `Midpoint stop: ${minutes} modeled charging minutes, ${money(purchased * price)} in purchased electricity.`}</output>
-    <button type="button" onClick={() => {setDistance(260); setPower(150); setPrice(0.42); setAvailable(true);}}>Reset route experiment</button>
+  const minutes = feasible && needsStop ? chargingMinutes(vehicle, power, purchased) : 0;
+  const result = !valid
+    ? 'Enter a route of 1–600 miles, station power of 1–350 kW and a price from $0 to $2.'
+    : !feasible
+      ? `No feasible route in this one-stop fictional model. ${reason}`
+      : !needsStop
+        ? 'Direct trip is feasible without charging in this model.'
+        : `Midpoint stop: ${minutes} modeled charging minutes, ${money(purchased * price)} in purchased electricity.`;
+  return <section className="workspace" aria-label="Editable fictional route">
+    <div className="planner-sidebar">
+      <h2>Fictional route experiment</h2>
+      <p className="muted">Try a separate trip with a long-range EV, 80% starting charge, 20% reserve and one fictional station halfway. Your main plan stays unchanged. The simulation provides no navigation or live station data.</p>
+    </div>
+    <div className="main-panel">
+      <div className="experiment-fields">
+        <label>Route miles <input type="number" min={1} max={600} value={Number.isFinite(distance) ? distance : ''} onChange={e => setDistance(e.target.valueAsNumber)} /></label>
+        <label>Station peak kW <input type="number" min={1} max={350} value={Number.isFinite(power) ? power : ''} onChange={e => setPower(e.target.valueAsNumber)} /></label>
+        <label>Station price USD/kWh <input type="number" min={0} max={2} step="0.01" value={Number.isFinite(price) ? price : ''} onChange={e => setPrice(e.target.valueAsNumber)} /></label>
+      </div>
+      <label className="check-label"><input type="checkbox" checked={available} onChange={e => setAvailable(e.target.checked)} /> Fictional midpoint station available</label>
+      <output className={feasible ? 'activity' : 'error'}>{result}</output>
+      <button className="action secondary" type="button" onClick={() => {setDistance(260); setPower(150); setPrice(0.42); setAvailable(true);}}>Reset route experiment</button>
+    </div>
   </section>;
 }
 export default function App() {

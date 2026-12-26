@@ -29,6 +29,8 @@ Source version **1.0.7** retains the `volt-energy-v1` model, seven-tool contract
 
 Unsupported endpoints produce a clear error and preserve the last applied plan. Inputs that cannot satisfy the reserve produce an explicitly infeasible plan with no total time, cost, or arrival-charge claim. Draft inputs remain separate from applied results until submitted.
 
+For a separate one-stop example, scroll to **Fictional route experiment**. Set **Route miles** to 279 and **Station peak kW** to 20. At the default $0.42 per kWh, buying 25 kWh takes exactly 125 minutes and costs $10.50. This experiment leaves the main plan unchanged.
+
 ## WebMCP
 
 The page registers tools through `document.modelContext.registerTool`. A compatible browser/agent host is required to discover and invoke them. This repository does **not** implement a remote MCP server or an HTTP MCP endpoint. The status above the app reports seven ready tools, manual mode, or registration failure.
