@@ -109,9 +109,9 @@ function FictionalRouteLab() {
     </div>
     <div className="main-panel">
       <div className="experiment-fields">
-        <label>Route miles <input type="number" min={1} max={600} value={Number.isFinite(distance) ? distance : ''} onChange={e => setDistance(e.target.valueAsNumber)} /></label>
-        <label>Station peak kW <input type="number" min={1} max={350} value={Number.isFinite(power) ? power : ''} onChange={e => setPower(e.target.valueAsNumber)} /></label>
-        <label>Station price USD/kWh <input type="number" min={0} max={2} step="0.01" value={Number.isFinite(price) ? price : ''} onChange={e => setPrice(e.target.valueAsNumber)} /></label>
+        <label>Route miles <input type="number" min={1} max={600} step="any" value={Number.isFinite(distance) ? distance : ''} onChange={e => setDistance(e.target.valueAsNumber)} /></label>
+        <label>Station peak kW <input type="number" min={1} max={350} step="any" value={Number.isFinite(power) ? power : ''} onChange={e => setPower(e.target.valueAsNumber)} /></label>
+        <label>Station price USD/kWh <input type="number" min={0} max={2} step="any" value={Number.isFinite(price) ? price : ''} onChange={e => setPrice(e.target.valueAsNumber)} /></label>
       </div>
       <label className="check-label"><input type="checkbox" checked={available} onChange={e => setAvailable(e.target.checked)} /> Fictional midpoint station available</label>
       <output className={feasible ? 'activity' : 'error'}>{result}</output>

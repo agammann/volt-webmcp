@@ -378,3 +378,36 @@ test('fictional route explains the actual limiting constraint', async ({ page })
   await lab.getByRole('button',{name:'Reset route experiment'}).click();
   await expect(result).toContainText('Midpoint stop: 14 modeled charging minutes');
 });
+
+for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+  test(`fictional route accepts decimals and enforces bounds at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const lab = page.getByRole('region', { name: 'Editable fictional route' });
+    const result = lab.getByRole('status');
+    const fields = [
+      [lab.getByLabel('Route miles'), '279.5', '0.9', '600.1'],
+      [lab.getByLabel('Station peak kW'), '20.5', '0.9', '350.1'],
+      [lab.getByLabel('Station price USD/kWh'), '0.425', '-0.001', '2.001'],
+    ] as const;
+
+    for (const [input, value] of fields) {
+      await input.fill(value);
+      expect(await input.evaluate((el: HTMLInputElement) => ({
+        valid: el.checkValidity(),
+        stepMismatch: el.validity.stepMismatch,
+      }))).toEqual({ valid: true, stepMismatch: false });
+    }
+    await expect(result).toContainText('123 modeled charging minutes, $10.68');
+
+    for (const [input, value, below, above] of fields) {
+      await input.fill(below);
+      expect(await input.evaluate((el: HTMLInputElement) => el.validity.rangeUnderflow)).toBe(true);
+      await expect(result).toContainText('Enter a route');
+      await input.fill(above);
+      expect(await input.evaluate((el: HTMLInputElement) => el.validity.rangeOverflow)).toBe(true);
+      await expect(result).toContainText('Enter a route');
+      await input.fill(value);
+      await expect(result).toContainText('123 modeled charging minutes, $10.68');
+    }
+  });
+}
