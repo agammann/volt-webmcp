@@ -351,6 +351,19 @@ test('HTTP HTML preserves the application document policy and static asset cachi
 });
 
 
+test('fictional route rounds up only fractional charging minutes', async ({ page }) => {
+  const lab = page.getByRole('region', { name: 'Editable fictional route' });
+  const result = lab.getByRole('status');
+  await lab.getByLabel('Route miles').clear();
+  await expect(result).toContainText('Enter a route');
+  await lab.getByLabel('Route miles').fill('279');
+  await lab.getByLabel('Station peak kW').fill('20');
+  // Buying 25 kWh at 12 kW takes exactly 125 minutes.
+  await expect(result).toContainText('125 modeled charging minutes, $10.50');
+  await lab.getByLabel('Route miles').fill('280');
+  await expect(result).toContainText('127 modeled charging minutes');
+});
+
 test('fictional route explains the actual limiting constraint', async ({ page }) => {
   const lab=page.getByRole('region',{name:'Editable fictional route'});
   const result=lab.getByRole('status');

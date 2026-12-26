@@ -234,6 +234,20 @@ export function validateStopIds(input: unknown): string[] {
     throw new Error('Stops must be unique and in forward corridor order.');
   return [...ids];
 }
+export function chargingMinutes(
+  vehicle: (typeof VEHICLES)[number],
+  stationPowerKw: number,
+  purchasedKwh: number,
+) {
+  const averagePower =
+    Math.min(vehicle.maxPowerKw, stationPowerKw) * ASSUMPTIONS.averagePowerFactor;
+  // Subtracting charge levels can lose precision even for short stops.
+  // Scale the rounding allowance to a full battery at this charging rate.
+  const fullChargeMinutes =
+    (vehicle.battery / ASSUMPTIONS.chargingEfficiency / averagePower) * 60;
+  const minutes = (purchasedKwh / averagePower) * 60;
+  return Math.ceil(minutes - Number.EPSILON * fullChargeMinutes);
+}
 export function simulate(
   state: TripState,
   ids: string[],
@@ -296,17 +310,9 @@ export function simulate(
       return result;
     }
     const purchased = batteryAdded / ASSUMPTIONS.chargingEfficiency;
-    const averagePower =
-      Math.min(vehicle.maxPowerKw, charger.powerKw) *
-      ASSUMPTIONS.averagePowerFactor;
-    // Subtracting charge percentages can lose precision even for short stops.
-    // Scale the rounding allowance to a full battery at this charging rate.
-    const fullChargeMinutes =
-      (vehicle.battery / ASSUMPTIONS.chargingEfficiency / averagePower) * 60;
     // Account for rounding in both purchased energy and price multiplication.
     const fullChargeCost =
       (vehicle.battery / ASSUMPTIONS.chargingEfficiency) * charger.price;
-    const minutes = (purchased / averagePower) * 60;
     result.stops.push({
       charger,
       legMiles,
@@ -314,7 +320,7 @@ export function simulate(
       departurePercent: round(departure),
       batteryAddedKwh: round(batteryAdded),
       purchasedKwh: round(purchased),
-      chargingMinutes: Math.ceil(minutes - Number.EPSILON * fullChargeMinutes),
+      chargingMinutes: chargingMinutes(vehicle, charger.powerKw, purchased),
       cost: round(
         purchased * charger.price + 2 * Number.EPSILON * fullChargeCost,
       ),
