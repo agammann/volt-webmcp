@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8
+
+- Explore a fictional one-stop route with decimal distances, charging speeds and rates. The estimate uses the planner’s rounding rule.
+
 ## 1.0.7
 
 December 22, 2026
