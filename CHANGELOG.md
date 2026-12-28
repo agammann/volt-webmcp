@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.9
+
+- Verify GitHub draft release metadata and explicitly bind the verified source tag when publishing. The simulator and its fictional route behavior are unchanged.
+
 ## 1.0.8
 
 - Explore a fictional one-stop route with decimal distances, charging speeds and rates. The estimate uses the planner’s rounding rule.

@@ -28,7 +28,15 @@ const publish = async ({ github, context, core }) => {
     repo,
     per_page: 100,
   });
-  const matching = releases.filter((release) => release.tag_name === tag);
+  const releaseName = 'Volt ' + version;
+  // GitHub may expose a temporary tag name for an unpublished draft.
+  const isDraftPlaceholder = (item) =>
+    item.draft === true && /^untagged-[0-9a-f]+$/.test(item.tag_name);
+  const matching = releases.filter(
+    (item) =>
+      item.tag_name === tag ||
+      (isDraftPlaceholder(item) && item.name === releaseName),
+  );
   if (matching.length > 1) throw new Error('Multiple releases use ' + tag);
   let release = matching[0];
   if (release && !release.draft) {
@@ -146,6 +154,9 @@ const publish = async ({ github, context, core }) => {
     tag +
     '/README.md).';
   await requireCurrentHead();
+  if (release && isDraftPlaceholder(release) && release.body !== body) {
+    throw new Error('Existing placeholder draft does not match release notes.');
+  }
   if (!release) {
     release = (
       await github.rest.repos.createRelease({
@@ -153,7 +164,7 @@ const publish = async ({ github, context, core }) => {
         repo,
         tag_name: tag,
         target_commitish: context.sha,
-        name: 'Volt ' + version,
+        name: releaseName,
         body,
         draft: true,
         prerelease: false,
@@ -165,7 +176,7 @@ const publish = async ({ github, context, core }) => {
         owner,
         repo,
         release_id: release.id,
-        name: 'Volt ' + version,
+        name: releaseName,
         body,
         draft: true,
         prerelease: false,
@@ -197,11 +208,7 @@ const publish = async ({ github, context, core }) => {
       continue;
     }
     if (previous) {
-      await github.rest.repos.deleteReleaseAsset({
-        owner,
-        repo,
-        asset_id: previous.id,
-      });
+      throw new Error('Existing draft asset does not match: ' + payload.name);
     }
     const uploaded = (
       await github.rest.repos.uploadReleaseAsset({
@@ -260,8 +267,12 @@ const publish = async ({ github, context, core }) => {
   ).data;
   if (
     !latest.draft ||
+    latest.prerelease ||
+    latest.id !== release.id ||
     latest.target_commitish !== context.sha ||
-    latest.tag_name !== tag
+    latest.name !== releaseName ||
+    latest.body !== body ||
+    (latest.tag_name !== tag && !isDraftPlaceholder(latest))
   ) {
     throw new Error('Draft changed during upload; publication stopped.');
   }
@@ -275,17 +286,37 @@ const publish = async ({ github, context, core }) => {
       sha: context.sha,
     });
   }
-  if ((await requireCorrectTag()) !== context.sha) {
+  // GitHub may briefly return 404 while a freshly-created ref propagates.
+  // A different commit is always rejected immediately by requireCorrectTag.
+  let verifiedTag = await requireCorrectTag();
+  for (let attempt = 0; verifiedTag === null && attempt < 5; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    verifiedTag = await requireCorrectTag();
+  }
+  if (verifiedTag !== context.sha) {
     throw new Error('Release tag is missing before publication.');
   }
   await requireCurrentHead();
-  await github.rest.repos.updateRelease({
-    owner,
-    repo,
-    release_id: release.id,
-    draft: false,
-    make_latest: 'true',
-  });
+  const published = (
+    await github.rest.repos.updateRelease({
+      owner,
+      repo,
+      release_id: release.id,
+      tag_name: tag,
+      target_commitish: context.sha,
+      draft: false,
+      make_latest: 'true',
+    })
+  ).data;
+  if (
+    published.id !== release.id ||
+    published.draft ||
+    published.prerelease ||
+    published.tag_name !== tag ||
+    (await requireCorrectTag()) !== context.sha
+  ) {
+    throw new Error('Published release does not match its verified tag.');
+  }
   core.info('Published Volt ' + version + ' at ' + context.sha);
 };
 export default publish;
